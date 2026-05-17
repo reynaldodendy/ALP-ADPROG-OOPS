@@ -54,6 +54,7 @@ public class AplikasiPMI extends JFrame {
         "Surabaya", "Bandung", "Medan", "Semarang", "Makassar"
     };
 
+    private User currentUser;
     private String currentUserId = ""; 
 
     public AplikasiPMI() {
@@ -82,7 +83,7 @@ public class AplikasiPMI extends JFrame {
     private void muatDataDariFile() {
         File file = new File(FILE_NAME);
         if (!file.exists()) {
-            // buatDataBawaanAwal();
+            prepareDefaultUsers();
             simpanDataKeFile();
             return;
         }
@@ -111,6 +112,11 @@ public class AplikasiPMI extends JFrame {
                     dataTanggalLahir.put(id, tgl);
                 }
             }
+
+            if (dataPengguna.isEmpty()) {
+                prepareDefaultUsers();
+                simpanDataKeFile();
+            }
         } catch (IOException e) {
             JOptionPane.showMessageDialog(this, "Gagal memuat database file!", "Error", JOptionPane.ERROR_MESSAGE);
         }
@@ -136,7 +142,45 @@ public class AplikasiPMI extends JFrame {
         }
     }
 
-    
+    private void prepareDefaultUsers() {
+        if (!dataPengguna.containsKey("ADMIN001")) {
+            dataPengguna.put("ADMIN001", enkripsiPassword("admin123"));
+            dataRole.put("ADMIN001", "SUPER_ADMIN");
+            dataNama.put("ADMIN001", "Admin PMI");
+            dataGolDarah.put("ADMIN001", "A+");
+            dataKota.put("ADMIN001", "Jakarta Pusat");
+            dataTelepon.put("ADMIN001", "081234567890");
+            dataTanggalLahir.put("ADMIN001", "01-01-1990");
+        }
+        if (!dataPengguna.containsKey("PETUGAS001")) {
+            dataPengguna.put("PETUGAS001", enkripsiPassword("petugas123"));
+            dataRole.put("PETUGAS001", "PETUGAS");
+            dataNama.put("PETUGAS001", "Petugas PMI");
+            dataGolDarah.put("PETUGAS001", "B+");
+            dataKota.put("PETUGAS001", "Jakarta Selatan");
+            dataTelepon.put("PETUGAS001", "081234567891");
+            dataTanggalLahir.put("PETUGAS001", "02-02-1992");
+        }
+    }
+
+    private User createUserFromStorage(String id) {
+        if (id == null) return null;
+        String password = dataPengguna.get(id);
+        String role = dataRole.getOrDefault(id, "PENDONOR");
+        String nama = dataNama.getOrDefault(id, "User");
+        String gol = dataGolDarah.getOrDefault(id, "-");
+        String kota = dataKota.getOrDefault(id, "Umum");
+        String telepon = dataTelepon.getOrDefault(id, "-");
+        String tgl = dataTanggalLahir.getOrDefault(id, "-");
+
+        if ("SUPER_ADMIN".equalsIgnoreCase(role)) {
+            return new Admin(id, password, nama, gol, kota, telepon, tgl);
+        }
+        if ("PETUGAS".equalsIgnoreCase(role)) {
+            return new Petugas(id, password, nama, gol, kota, telepon, tgl);
+        }
+        return new Pendonor(id, password, nama, gol, kota, telepon, tgl);
+    }
 
     // ══════════════════════════════════════════════════════════════════════════
     //  PANEL LOGIN
@@ -184,10 +228,11 @@ public class AplikasiPMI extends JFrame {
             String hashTersimpan = dataPengguna.get(idInput);
             if (hashTersimpan != null && hashTersimpan.equals(enkripsiPassword(pass))) {
                 tampilPesan(pesanLabel, "Autentikasi Berhasil! Memuat Data...", true);
-                currentUserId = idInput; 
+                currentUserId = idInput;
+                currentUser = createUserFromStorage(idInput);
                 Timer t = new Timer(600, ev -> {
                     idField.setText(""); passField.setText(""); pesanLabel.setText(" ");
-                    rakitDashboardSesuaiRole(idInput);
+                    rakitDashboardSesuaiRole(currentUser);
                     cardLayout.show(cardPanel, "DASHBOARD");
                 });
                 t.setRepeats(false); t.start();
@@ -326,9 +371,10 @@ public class AplikasiPMI extends JFrame {
         JButton btnKeluar = new JButton("Log Out");
         btnKeluar.setFont(font("Arial", Font.BOLD, 12));
         btnKeluar.setForeground(ABU_HANGAT);
-        btnKeluar.setBackground(MERAH_PMI);
+        btnKeluar.setBackground(Color.WHITE);
         btnKeluar.setBorder(new EmptyBorder(6, 16, 6, 16));
         btnKeluar.addActionListener(e -> {
+            currentUser = null;
             currentUserId = "";
             cardLayout.show(cardPanel, "LOGIN");
         });
@@ -384,35 +430,26 @@ public class AplikasiPMI extends JFrame {
         return root;
     }
 
-    private void rakitDashboardSesuaiRole(String id) {
-        String role = dataRole.getOrDefault(id, "PENDONOR");
-        String nama = dataNama.getOrDefault(id, "User");
-        String kota = dataKota.getOrDefault(id, "Umum");
+    private void rakitDashboardSesuaiRole(User user) {
+        String nama = user.getName();
+        String kota = user.getCity();
 
         labelSambutan.setText("Selamat Datang, " + nama);
-        labelInfoDinamis.setText("Wilayah/Cabang: " + kota + " | Kontak: " + dataTelepon.getOrDefault(id, "-"));
+        labelInfoDinamis.setText("Wilayah/Cabang: " + kota + " | Kontak: " + user.getPhone());
 
         panelKontenKhususRole.removeAll();
+        labelRoleBadge.setText(user.getBadgeText());
 
-        if ("SUPER_ADMIN".equalsIgnoreCase(role)) {
-            labelRoleBadge.setText("🛡️ OTORITAS: SUPER ADMIN (KENDALI AKSES MUTLAK)");
+        if (user instanceof Admin) {
             labelRoleBadge.setForeground(Color.BLUE);
-            panelKontenKhususRole.add(buatInterfaceSuperAdmin());
-            
-        } else if ("PETUGAS".equalsIgnoreCase(role)) {
-            labelRoleBadge.setText("🩺 OTORITAS: PETUGAS KESEHATAN PMI");
+        } else if (user instanceof Petugas) {
             labelRoleBadge.setForeground(HIJAU);
-            panelKontenKhususRole.add(buatInterfacePetugas());
-            
-        } else { 
-            labelRoleBadge.setText("🩸 AKSES: PENDONOR DARAH INDONESIA");
+        } else {
             labelRoleBadge.setForeground(MERAH_PMI);
-            
-            String golDar = dataGolDarah.getOrDefault(id, "-");
-            labelInfoDinamis.setText("Golongan Darah: " + golDar + " | " + labelInfoDinamis.getText());
-            panelKontenKhususRole.add(buatInterfacePendonor(id));
+            labelInfoDinamis.setText("Golongan Darah: " + user.getBloodType() + " | " + labelInfoDinamis.getText());
         }
 
+        panelKontenKhususRole.add(user.createDashboardPanel(this));
         panelKontenKhususRole.revalidate();
         panelKontenKhususRole.repaint();
     }
@@ -420,7 +457,7 @@ public class AplikasiPMI extends JFrame {
     // ══════════════════════════════════════════════════════════════════════════
     //  1. INTERFACE ADMIN (TAMBAH USER/PETUGAS/PENDONOR ANTI OVERRIDE)
     // ══════════════════════════════════════════════════════════════════════════
-    private JPanel buatInterfaceSuperAdmin() {
+    JPanel buildInterfaceAdmin(Admin admin) {
         JPanel panel = new JPanel(new BorderLayout(10, 10));
         panel.setOpaque(false);
 
@@ -514,7 +551,7 @@ public class AplikasiPMI extends JFrame {
 
                 simpanDataKeFile(); 
                 JOptionPane.showMessageDialog(this, "Akun berhasil dibuat dan disimpan permanen!");
-                rakitDashboardSesuaiRole(currentUserId);
+                rakitDashboardSesuaiRole(currentUser);
             }
         });
 
@@ -522,8 +559,12 @@ public class AplikasiPMI extends JFrame {
         btnHapusUser.addActionListener(e -> {
             String targetId = JOptionPane.showInputDialog(this, "Masukkan NIK/ID Target yang ingin dihapus:");
             if (dataPengguna.containsKey(targetId)) {
-                if ("ADMIN001".equals(targetId) || "123".equals(targetId)) {
+                if ("ADMIN".equals(targetId)) {
                     JOptionPane.showMessageDialog(this, "Error: Akun Admin Utama tidak bisa dihapus.");
+                    return;
+                }
+                if (currentUserId.equals(targetId)) {
+                    JOptionPane.showMessageDialog(this, "Error: Anda tidak dapat menghapus akun Anda sendiri!");
                     return;
                 }
                 dataPengguna.remove(targetId);
@@ -536,7 +577,7 @@ public class AplikasiPMI extends JFrame {
 
                 simpanDataKeFile(); 
                 JOptionPane.showMessageDialog(this, "ID " + targetId + " sukses dihapus!");
-                rakitDashboardSesuaiRole(currentUserId);
+                rakitDashboardSesuaiRole(currentUser);
             } else if (targetId != null) {
                 JOptionPane.showMessageDialog(this, "ID tidak ditemukan.");
             }
@@ -552,7 +593,7 @@ public class AplikasiPMI extends JFrame {
     // ══════════════════════════════════════════════════════════════════════════
     //  2. INTERFACE PETUGAS
     // ══════════════════════════════════════════════════════════════════════════
-    private JPanel buatInterfacePetugas() {
+    JPanel buildInterfacePetugas(Petugas petugas) {
         JPanel panel = new JPanel(new BorderLayout(10, 10));
         panel.setOpaque(false);
 
@@ -607,7 +648,7 @@ public class AplikasiPMI extends JFrame {
     // ══════════════════════════════════════════════════════════════════════════
     //  3. INTERFACE PENDONOR
     // ══════════════════════════════════════════════════════════════════════════
-    private JPanel buatInterfacePendonor(String nik) {
+    JPanel buildInterfacePendonor(Pendonor pendonor) {
         JPanel panel = new JPanel(new BorderLayout(15, 15));
         panel.setOpaque(false);
 
@@ -615,17 +656,17 @@ public class AplikasiPMI extends JFrame {
         kartuDigital.setBackground(new Color(255, 245, 242));
         kartuDigital.setBorder(new LineBorder(BORDER_WARNA, 1, true));
 
-        kartuDigital.add(new JLabel("  Nomor ID Donor PMI : " + nik));
-        kartuDigital.add(new JLabel("  Nama Lengkap       : " + dataNama.get(nik)));
-        kartuDigital.add(new JLabel("  Tanggal Lahir      : " + dataTanggalLahir.getOrDefault(nik, "-")));
-        kartuDigital.add(new JLabel("  Golongan Darah     : " + dataGolDarah.getOrDefault(nik, "-")));
+        kartuDigital.add(new JLabel("  Nomor ID Donor PMI : " + pendonor.getId()));
+        kartuDigital.add(new JLabel("  Nama Lengkap       : " + pendonor.getName()));
+        kartuDigital.add(new JLabel("  Tanggal Lahir      : " + pendonor.getDob()));
+        kartuDigital.add(new JLabel("  Golongan Darah     : " + pendonor.getBloodType()));
         
         JButton btnUbahSandi = new JButton("🔑 Ubah Kata Sandi Akun Mandiri");
         btnUbahSandi.setFont(new Font("Arial", Font.ITALIC, 11));
         btnUbahSandi.addActionListener(e -> {
             String sandiBaru = JOptionPane.showInputDialog(this, "Masukkan Kata Sandi Baru Anda:");
             if (sandiBaru != null && !sandiBaru.trim().isEmpty()) {
-                dataPengguna.put(nik, enkripsiPassword(sandiBaru.trim()));
+                dataPengguna.put(pendonor.getId(), enkripsiPassword(sandiBaru.trim()));
                 simpanDataKeFile(); 
                 JOptionPane.showMessageDialog(this, "Kata sandi mandiri berhasil diubah!");
             }
