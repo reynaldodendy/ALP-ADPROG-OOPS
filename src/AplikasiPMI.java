@@ -6,10 +6,6 @@ import java.util.Map;
 import javax.swing.*;
 import javax.swing.border.*;
 
-/**
- * Aplikasi Simulasi Donor Darah PMI Indonesia - Multi Role Edition with File Storage (CRUD)
- * Bahasa: Indonesia | Sistem: PMI (Palang Merah Indonesia)
- */
 public class AplikasiPMI extends JFrame {
 
     // ══════════════════════════════════════════════════════════════════════════
@@ -23,12 +19,11 @@ public class AplikasiPMI extends JFrame {
     private final HashMap<String, String> dataTelepon      = new HashMap<>(); 
     private final HashMap<String, String> dataTanggalLahir = new HashMap<>(); 
 
-    // Menggunakan trik dinamis agar file .txt selalu dicari tepat di folder aplikasi berada
+    // File .txt otomatis dibuat & dibaca di folder aplikasi berada
     private static final String FILE_NAME = getDynamicFilePath();
 
     private static String getDynamicFilePath() {
         String userDir = System.getProperty("user.dir");
-        // Jika dijalankan dari IDE, ini akan otomatis mengarah ke root project atau src folder Anda
         return userDir + File.separator + "pmi_database.txt";
     }
 
@@ -66,7 +61,7 @@ public class AplikasiPMI extends JFrame {
         setExtendedState(JFrame.MAXIMIZED_BOTH);
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
 
-        // Muat data dari berkas teks TXT secara dinamis
+        // Muat data dari file TXT
         muatDataDariFile();
 
         cardLayout = new CardLayout();
@@ -87,7 +82,7 @@ public class AplikasiPMI extends JFrame {
     private void muatDataDariFile() {
         File file = new File(FILE_NAME);
         if (!file.exists()) {
-            buatDataBawaanAwal();
+            // buatDataBawaanAwal();
             simpanDataKeFile();
             return;
         }
@@ -141,37 +136,7 @@ public class AplikasiPMI extends JFrame {
         }
     }
 
-    private void buatDataBawaanAwal() {
-        // Master Admin
-        String idAdmin = "ADMIN001";
-        dataPengguna.put(idAdmin, enkripsiPassword("Admin123"));
-        dataRole.put(idAdmin, "SUPER_ADMIN");
-        dataNama.put(idAdmin, "Bapak Dr. Ir. H. Jaka Perkasa (Head IT)");
-        dataKota.put(idAdmin, "PMI Pusat Jakarta");
-        dataTelepon.put(idAdmin, "08111111111");
-        dataGolDarah.put(idAdmin, "-");
-        dataTanggalLahir.put(idAdmin, "-");
-
-        // Petugas
-        String idPetugas = "PETUGAS05";
-        dataPengguna.put(idPetugas, enkripsiPassword("Petugas123"));
-        dataRole.put(idPetugas, "PETUGAS");
-        dataNama.put(idPetugas, "Siti Rahma Aminah (Suster UTD)");
-        dataKota.put(idPetugas, "Surabaya");
-        dataTelepon.put(idPetugas, "08222222222");
-        dataGolDarah.put(idPetugas, "-");
-        dataTanggalLahir.put(idPetugas, "-");
-
-        // Akun Uji Coba Anda (123 / 123)
-        String idUser = "123";
-        dataPengguna.put(idUser, enkripsiPassword("123"));
-        dataRole.put(idUser, "PENDONOR");
-        dataNama.put(idUser, "User Uji Coba");
-        dataKota.put(idUser, "Surabaya");
-        dataTelepon.put(idUser, "0812345678");
-        dataGolDarah.put(idUser, "O+");
-        dataTanggalLahir.put(idUser, "17-05-2026");
-    }
+    
 
     // ══════════════════════════════════════════════════════════════════════════
     //  PANEL LOGIN
@@ -182,18 +147,17 @@ public class AplikasiPMI extends JFrame {
 
         JPanel kartu = buatKartu();
         kartu.setLayout(new BoxLayout(kartu, BoxLayout.Y_AXIS));
-        kartu.setPreferredSize(new Dimension(480, 620));
+        kartu.setPreferredSize(new Dimension(480, 440));//620
 
         kartu.add(Box.createVerticalStrut(20));
-        kartu.add(labelTengah("🩸", new Font("Segoe UI Emoji", Font.PLAIN, 50)));
         kartu.add(Box.createVerticalStrut(6));
-        kartu.add(labelTengah("PALANG MERAH INDONESIA", font("Arial", Font.BOLD, 15), MERAH_PMI));
-        kartu.add(labelTengah("Sistem Kendali Kontrol Terintegrasi", font("Arial", Font.ITALIC, 11), ABU_HANGAT));
+        kartu.add(labelTengah("SIMULASI DONOR DARAH", font("Arial", Font.BOLD, 23), MERAH_PMI));
+        kartu.add(labelTengah("Matkul ADPROG & DS Kelompok 6", font("Arial", Font.ITALIC, 14), ABU_HANGAT));
         kartu.add(garisDekoratif());
         kartu.add(Box.createVerticalStrut(15));
 
-        kartu.add(labelTengah("Masuk ke Sistem", font("Arial", Font.BOLD, 18), MERAH_TUA));
-        kartu.add(Box.createVerticalStrut(15));
+        kartu.add(labelTengah("Masuk ke Sistem", font("Arial", Font.BOLD, 20), MERAH_TUA));
+        kartu.add(Box.createVerticalStrut(20));
 
         JTextField idField = fieldStyled();
         JPasswordField passField = passFieldStyled();
@@ -233,6 +197,7 @@ public class AplikasiPMI extends JFrame {
             }
         });
 
+            
         kartu.add(padded(btnMasuk));
         kartu.add(Box.createVerticalStrut(12));
         kartu.add(pemisah());
@@ -242,17 +207,16 @@ public class AplikasiPMI extends JFrame {
         btnDaftar.addActionListener(e -> cardLayout.show(cardPanel, "DAFTAR"));
         kartu.add(padded(btnDaftar));
 
-        kartu.add(Box.createVerticalStrut(5));
-        // Kode ini akan memunculkan lokasi absolut di mana file teks Anda saat ini dibaca/dibuat oleh sistem
-        kartu.add(paddedKiri(labelKecil("📍 Lokasi Aktif DB: " + FILE_NAME)));
-        kartu.add(Box.createVerticalStrut(15));
+        // kartu.add(Box.createVerticalStrut(5));
+        // kartu.add(paddedKiri(labelKecil("📍 Lokasi Aktif DB: " + FILE_NAME)));
+        // kartu.add(Box.createVerticalStrut(15));
 
         root.add(kartu);
         return root;
     }
 
     // ══════════════════════════════════════════════════════════════════════════
-    //  PANEL DAFTAR
+    //  PANEL DAFTAR (REGISTRASI MANDIRI PENDONOR) DENGAN PENCEGAHAN OVERRIDE
     // ══════════════════════════════════════════════════════════════════════════
     private JPanel buildPanelDaftar() {
         JPanel root = new PanelLatar();
@@ -288,41 +252,47 @@ public class AplikasiPMI extends JFrame {
         kartu.add(padded(pesanLabel));
         kartu.add(Box.createVerticalStrut(10));
 
-        bantuTombolDaftar(btnDaftar -> {
-            btnDaftar.addActionListener(e -> {
-                String nama  = namaField.getText().trim();
-                String nik   = nikField.getText().trim();
-                String tgl   = tglLahirField.getText().trim();
-                String telp  = teleponField.getText().trim();
-                String pass  = new String(passField.getPassword());
+        JButton btnDaftar = tombolUtama("Daftar Anggota Donor");
+        btnDaftar.addActionListener(e -> {
+            String nama  = namaField.getText().trim();
+            String nik   = nikField.getText().trim();
+            String tgl   = tglLahirField.getText().trim();
+            String telp  = teleponField.getText().trim();
+            String pass  = new String(passField.getPassword());
 
-                if (nama.isEmpty() || nik.isEmpty() || tgl.isEmpty() || telp.isEmpty() || pass.isEmpty()) {
-                    tampilPesan(pesanLabel, "Seluruh field wajib diisi.", false); return;
-                }
-                if (dataPengguna.containsKey(nik)) {
-                    tampilPesan(pesanLabel, "ID/NIK ini sudah terdaftar.", false); return;
-                }
+            if (nama.isEmpty() || nik.isEmpty() || tgl.isEmpty() || telp.isEmpty() || pass.isEmpty()) {
+                tampilPesan(pesanLabel, "Seluruh field wajib diisi.", false); return;
+            }
 
-                dataPengguna.put(nik, enkripsiPassword(pass));
-                dataRole.put(nik, "PENDONOR");
-                dataNama.put(nik, nama);
-                dataGolDarah.put(nik, (String) cbGolDarah.getSelectedItem());
-                dataKota.put(nik, (String) cbKota.getSelectedItem());
-                dataTelepon.put(nik, telp);
-                dataTanggalLahir.put(nik, tgl);
+            // ─── VALIDASI CRITICAL ANTI-OVERRIDE DATA PENDONOR ───
+            if (dataPengguna.containsKey(nik)) {
+                JOptionPane.showMessageDialog(this, 
+                    "🚨 Gagal Registrasi!\nNIK / ID [" + nik + "] sudah terdaftar di sistem.\nData tidak bisa ditimpa (No Override).", 
+                    "Peringatan Duplikasi", JOptionPane.WARNING_MESSAGE);
+                tampilPesan(pesanLabel, "NIK/ID sudah digunakan!", false);
+                return;
+            }
 
-                simpanDataKeFile();
+            // Jika lolos validasi, masukkan data baru
+            dataPengguna.put(nik, enkripsiPassword(pass));
+            dataRole.put(nik, "PENDONOR");
+            dataNama.put(nik, nama);
+            dataGolDarah.put(nik, (String) cbGolDarah.getSelectedItem());
+            dataKota.put(nik, (String) cbKota.getSelectedItem());
+            dataTelepon.put(nik, telp);
+            dataTanggalLahir.put(nik, tgl);
 
-                tampilPesan(pesanLabel, "Registrasi Sukses! Silakan Masuk.", true);
-                Timer t = new Timer(1000, ev -> {
-                    namaField.setText(""); nikField.setText(""); tglLahirField.setText("");
-                    teleponField.setText(""); passField.setText("");
-                    cardLayout.show(cardPanel, "LOGIN");
-                });
-                t.setRepeats(false); t.start();
+            simpanDataKeFile();
+
+            tampilPesan(pesanLabel, "Registrasi Sukses! Silakan Masuk.", true);
+            Timer t = new Timer(1000, ev -> {
+                namaField.setText(""); nikField.setText(""); tglLahirField.setText("");
+                teleponField.setText(""); passField.setText("");
+                cardLayout.show(cardPanel, "LOGIN");
             });
-            kartu.add(padded(btnDaftar));
+            t.setRepeats(false); t.start();
         });
+        kartu.add(padded(btnDaftar));
 
         kartu.add(Box.createVerticalStrut(10));
         JButton btnKembali = tombolLink("Kembali ke Gerbang Login");
@@ -337,11 +307,6 @@ public class AplikasiPMI extends JFrame {
         return root;
     }
 
-    private void bantuTombolDaftar(java.util.function.Consumer<JButton> consumer) {
-        JButton btn = tombolUtama("Daftar Anggota Donor");
-        consumer.accept(btn);
-    }
-
     // ══════════════════════════════════════════════════════════════════════════
     //  PANEL DASHBOARD MASTER
     // ══════════════════════════════════════════════════════════════════════════
@@ -353,14 +318,14 @@ public class AplikasiPMI extends JFrame {
         topBar.setBackground(MERAH_TUA);
         topBar.setBorder(new EmptyBorder(12, 24, 12, 24));
 
-        JLabel logoBar = new JLabel("🏥  SISTEM INFORMASI INTEGRASI BERKAS PMI");
+        JLabel logoBar = new JLabel("SIMULASI DONOR DARAH MATKUL ADPROG & DS - KELOMPOK 6");
         logoBar.setFont(font("Arial", Font.BOLD, 16));
         logoBar.setForeground(PUTIH);
         topBar.add(logoBar, BorderLayout.WEST);
 
         JButton btnKeluar = new JButton("Log Out");
         btnKeluar.setFont(font("Arial", Font.BOLD, 12));
-        btnKeluar.setForeground(PUTIH);
+        btnKeluar.setForeground(ABU_HANGAT);
         btnKeluar.setBackground(MERAH_PMI);
         btnKeluar.setBorder(new EmptyBorder(6, 16, 6, 16));
         btnKeluar.addActionListener(e -> {
@@ -410,7 +375,7 @@ public class AplikasiPMI extends JFrame {
 
         JPanel footer = new JPanel(new FlowLayout(FlowLayout.CENTER));
         footer.setBackground(new Color(25, 10, 10));
-        JLabel lblFooter = new JLabel("Sistem Basis Data Berkas Terenkripsi PMI © 2026");
+        JLabel lblFooter = new JLabel("Sistem Basis Data Berkas Tanpa Enkripsi PMI © 2026");
         lblFooter.setFont(font("Arial", Font.PLAIN, 11));
         lblFooter.setForeground(new Color(160, 130, 125));
         footer.add(lblFooter);
@@ -430,12 +395,12 @@ public class AplikasiPMI extends JFrame {
         panelKontenKhususRole.removeAll();
 
         if ("SUPER_ADMIN".equalsIgnoreCase(role)) {
-            labelRoleBadge.setText("🛡️ OTORITAS: SUPER ADMIN (KENDALI AKSES UTALITAS)");
+            labelRoleBadge.setText("🛡️ OTORITAS: SUPER ADMIN (KENDALI AKSES MUTLAK)");
             labelRoleBadge.setForeground(Color.BLUE);
             panelKontenKhususRole.add(buatInterfaceSuperAdmin());
             
         } else if ("PETUGAS".equalsIgnoreCase(role)) {
-            labelRoleBadge.setText("🩺 OTORITAS: PETUGAS KESEHATAN PMI (KENDALI PENDONOR)");
+            labelRoleBadge.setText("🩺 OTORITAS: PETUGAS KESEHATAN PMI");
             labelRoleBadge.setForeground(HIJAU);
             panelKontenKhususRole.add(buatInterfacePetugas());
             
@@ -453,13 +418,13 @@ public class AplikasiPMI extends JFrame {
     }
 
     // ══════════════════════════════════════════════════════════════════════════
-    //  INTERFACE MASING-MASING ROLE
+    //  1. INTERFACE ADMIN (TAMBAH USER/PETUGAS/PENDONOR ANTI OVERRIDE)
     // ══════════════════════════════════════════════════════════════════════════
     private JPanel buatInterfaceSuperAdmin() {
         JPanel panel = new JPanel(new BorderLayout(10, 10));
         panel.setOpaque(false);
 
-        JLabel judulGrid = new JLabel("📋 Basis Data Enkripsi Terdaftar dalam Berkas (Total: " + dataPengguna.size() + ")", SwingConstants.CENTER);
+        JLabel judulGrid = new JLabel("📋 Basis Data Berkas Terdaftar dalam Berkas (Total: " + dataPengguna.size() + ")", SwingConstants.CENTER);
         judulGrid.setFont(font("Arial", Font.BOLD, 13));
         judulGrid.setForeground(MERAH_TUA);
         panel.add(judulGrid, BorderLayout.NORTH);
@@ -513,12 +478,21 @@ public class AplikasiPMI extends JFrame {
                 "Opsi Kata Sandi:", rbDefault, rbKustom, txtSandiKustom
             };
 
-            int opsi = JOptionPane.showConfirmDialog(this, dialogKomponen, "Form Pendaftaran Akun Baru oleh Admin", JOptionPane.OK_CANCEL_OPTION);
+            int opsi = JOptionPane.showConfirmDialog(this, dialogKomponen, "Pendaftaran Akun Baru oleh Admin", JOptionPane.OK_CANCEL_OPTION);
             if (opsi == JOptionPane.OK_OPTION) {
                 String id = txtId.getText().trim();
                 String nama = txtNama.getText().trim();
+                
                 if (id.isEmpty() || nama.isEmpty()) {
                     JOptionPane.showMessageDialog(this, "ID dan Nama tidak boleh kosong!");
+                    return;
+                }
+
+                // ─── VALIDASI CRITICAL ANTI-OVERRIDE OLEH ADMIN ───
+                if (dataPengguna.containsKey(id)) {
+                    JOptionPane.showMessageDialog(this, 
+                        "🚨 Tindakan Ditolak!\nID / NIK [" + id + "] sudah terdaftar di database.\nAdmin dilarang menimpa (No Override) data lama.", 
+                        "Kesalahan Input Data", JOptionPane.ERROR_MESSAGE);
                     return;
                 }
 
@@ -539,7 +513,7 @@ public class AplikasiPMI extends JFrame {
                 dataTanggalLahir.put(id, "01-01-2000");
 
                 simpanDataKeFile(); 
-                JOptionPane.showMessageDialog(this, "Akun berhasil dibuat dan disimpan!");
+                JOptionPane.showMessageDialog(this, "Akun berhasil dibuat dan disimpan permanen!");
                 rakitDashboardSesuaiRole(currentUserId);
             }
         });
@@ -548,8 +522,8 @@ public class AplikasiPMI extends JFrame {
         btnHapusUser.addActionListener(e -> {
             String targetId = JOptionPane.showInputDialog(this, "Masukkan NIK/ID Target yang ingin dihapus:");
             if (dataPengguna.containsKey(targetId)) {
-                if ("ADMIN001".equals(targetId)) {
-                    JOptionPane.showMessageDialog(this, "Error: Master Admin utama tidak bisa dihapus.");
+                if ("ADMIN001".equals(targetId) || "123".equals(targetId)) {
+                    JOptionPane.showMessageDialog(this, "Error: Akun Admin Utama tidak bisa dihapus.");
                     return;
                 }
                 dataPengguna.remove(targetId);
@@ -575,6 +549,9 @@ public class AplikasiPMI extends JFrame {
         return panel;
     }
 
+    // ══════════════════════════════════════════════════════════════════════════
+    //  2. INTERFACE PETUGAS
+    // ══════════════════════════════════════════════════════════════════════════
     private JPanel buatInterfacePetugas() {
         JPanel panel = new JPanel(new BorderLayout(10, 10));
         panel.setOpaque(false);
@@ -627,6 +604,9 @@ public class AplikasiPMI extends JFrame {
         return panel;
     }
 
+    // ══════════════════════════════════════════════════════════════════════════
+    //  3. INTERFACE PENDONOR
+    // ══════════════════════════════════════════════════════════════════════════
     private JPanel buatInterfacePendonor(String nik) {
         JPanel panel = new JPanel(new BorderLayout(15, 15));
         panel.setOpaque(false);
@@ -665,7 +645,7 @@ public class AplikasiPMI extends JFrame {
     }
 
     // ══════════════════════════════════════════════════════════════════════════
-    //  FUNGSI UTALITAS UI
+    //  FUNGSI UTALITAS PENDUKUNG UI
     // ══════════════════════════════════════════════════════════════════════════
     private JPanel buatKartu() {
         JPanel p = new JPanel() {
@@ -795,10 +775,10 @@ public class AplikasiPMI extends JFrame {
         t.start();
     }
 
+    // ─── KODE ENKRIPSI TELAH DINONAKTIFKAN (POLOS) ───
     private String enkripsiPassword(String plain) {
-    // Langsung mengembalikan teks asli apa adanya tanpa diubah menjadi kode unik
-    return plain; 
-}
+        return plain; 
+    }
 
     private Font font(String nama, int gaya, int ukuran) { return new Font(nama, gaya, ukuran); }
 
